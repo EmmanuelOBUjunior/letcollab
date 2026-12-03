@@ -28,7 +28,11 @@ const Home = async () => {
         </div>
       </Header>
       <div>
-        {roomDocuments.data.length > 0 ? (
+        {!roomDocuments ? (
+          <p role="alert" className="py-10 text-center text-blue-100">
+            We couldn&apos;t load your documents. Please refresh the page to try again.
+          </p>
+        ) : roomDocuments.data.length > 0 ? (
           <div className="document-list-container">
              <div className="max-w-[730px] flex w-full justify-between">
               <h3 className="text-28-semibold">All Documents</h3>

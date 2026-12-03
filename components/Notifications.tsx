@@ -10,13 +10,14 @@ import {
   LiveblocksUIConfig,
 } from "@liveblocks/react-ui";
 import {
+  ClientSideSuspense,
   useInboxNotifications,
   useUnreadInboxNotificationsCount,
 } from "@liveblocks/react/suspense";
 import Image from "next/image";
-import { ReactNode } from "react";
+import { Component, ReactNode } from "react";
 
-const Notifications = () => {
+const NotificationsList = () => {
   const { inboxNotifications } = useInboxNotifications();
   const { count } = useUnreadInboxNotificationsCount();
   //   let count = 3;
@@ -104,5 +105,35 @@ const Notifications = () => {
     </Popover>
   );
 };
+
+const BellPlaceholder = () => (
+  <div className="flex size-10 items-center justify-center opacity-50">
+    <Image src="/assets/icons/bell.svg" width={24} height={24} alt="inbox" />
+  </div>
+);
+
+class NotificationsErrorBoundary extends Component<
+  { children: ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed ? <BellPlaceholder /> : this.props.children;
+  }
+}
+
+// Loads separately so slow or failed notifications never block the page.
+const Notifications = () => (
+  <NotificationsErrorBoundary>
+    <ClientSideSuspense fallback={<BellPlaceholder />}>
+      <NotificationsList />
+    </ClientSideSuspense>
+  </NotificationsErrorBoundary>
+);
 
 export default Notifications;
