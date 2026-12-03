@@ -1,19 +1,19 @@
 "use server";
 
 import { nanoid } from "nanoid";
+import { requireRoomAccess, requireUser } from "../auth";
 import { liveblocks } from "../liveblocks";
 import { revalidatePath } from "next/cache";
 import { getAccessType, parseStringify } from "../utils";
 import { redirect } from "next/navigation";
 import { title } from "process";
 
-export const createDocument = async ({
-  userId,
-  email,
-}: CreateDocumentParams) => {
+export const createDocument = async () => {
   const roomId = nanoid();
 
   try {
+    const { id: userId, email } = await requireUser();
+
     const metadata = {
       creatorId: userId,
       email,
@@ -37,20 +37,10 @@ export const createDocument = async ({
   }
 };
 
-export const getDocument = async ({
-  roomId,
-  userId,
-}: {
-  roomId: string;
-  userId: string;
-}) => {
+export const getDocument = async ({ roomId }: { roomId: string }) => {
   try {
-    const room = await liveblocks.getRoom(roomId);
+    const { room } = await requireRoomAccess(roomId, "view");
 
-    const hasAccess = Object.keys(room.usersAccesses).includes(userId);
-    if (!hasAccess) {
-      throw new Error("You do not have access to this document");
-    }
     return parseStringify(room);
   } catch (error) {
     console.log("Error happened while getting a room: ", error);
@@ -59,6 +49,8 @@ export const getDocument = async ({
 
 export const updateDocument = async (roomId: string, title: string) => {
   try {
+    await requireRoomAccess(roomId, "edit");
+
     const updatedRoom = await liveblocks.updateRoom(roomId, {
       metadata: {
         title,
@@ -72,8 +64,9 @@ export const updateDocument = async (roomId: string, title: string) => {
   }
 };
 
-export const getDocuments = async (email: string) => {
+export const getDocuments = async () => {
   try {
+    const { email } = await requireUser();
     const rooms = await liveblocks.getRooms({ userId: email });
     return parseStringify(rooms);
   } catch (error) {
@@ -85,9 +78,10 @@ export const updateDocumentAccess = async ({
   roomId,
   email,
   userType,
-  updatedBy,
 }: ShareDocumentParams) => {
   try {
+    const { user: updatedBy } = await requireRoomAccess(roomId, "edit");
+
     const usersAccesses: RoomAccesses = {
       [email]: getAccessType(userType) as AccessType,
     };
@@ -125,7 +119,7 @@ export const removeCollaborator = async ({
   email: string;
 }) => {
   try {
-    const room = await liveblocks.getRoom(roomId);
+    const { room } = await requireRoomAccess(roomId, "edit");
     if (room.metadata.email === email) {
       throw new Error("You cannot remove yourself from the document");
     }
@@ -144,6 +138,7 @@ export const removeCollaborator = async ({
 
 export const deleteDocument = async (roomId: string) => {
   try {
+    await requireRoomAccess(roomId, "edit")
     await liveblocks.deleteRoom(roomId)
     revalidatePath('/')
     redirect('/')

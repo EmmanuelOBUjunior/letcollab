@@ -16,11 +16,6 @@ declare type SearchParamProps = {
     title: string;
   };
   
-  declare type CreateDocumentParams = {
-    userId: string;
-    email: string;
-  };
-  
   declare type User = {
     id: string;
     name: string;
@@ -34,7 +29,6 @@ declare type SearchParamProps = {
     roomId: string;
     email: string;
     userType: UserType;
-    updatedBy: User;
   };
   
   declare type UserTypeSelectorParams = {
@@ -60,7 +54,6 @@ declare type SearchParamProps = {
     email: string;
     creatorId: string;
     collaborator: User;
-    user: User;
   };
   
   declare type CollaborativeRoomProps = {
@@ -68,11 +61,6 @@ declare type SearchParamProps = {
     roomMetadata: RoomMetadata;
     users: User[];
     currentUserType: UserType;
-  };
-  
-  declare type AddDocumentBtnProps = {
-    userId: string;
-    email: string;
   };
   
   declare type DeleteModalProps = { roomId: string };

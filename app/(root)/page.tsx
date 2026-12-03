@@ -14,7 +14,7 @@ const Home = async () => {
   const clerkUser = await currentUser();
   if (!clerkUser) redirect("/sign-in");
 
-  const roomDocuments  = await getDocuments(clerkUser.emailAddresses[0].emailAddress)
+  const roomDocuments  = await getDocuments()
 
   return (
     <main className="home-container">
@@ -31,7 +31,7 @@ const Home = async () => {
           <div className="document-list-container">
              <div className="max-w-[730px] flex w-full justify-between">
               <h3 className="text-28-semibold">All Documents</h3>
-              <AddDocumentBtn userId={clerkUser.id} email={clerkUser.emailAddresses[0].emailAddress}/>
+              <AddDocumentBtn />
               </div> 
               <ul className="document-ul">
                 {roomDocuments.data.map(({id, metadata, createdAt}:any)=>(
@@ -59,10 +59,7 @@ const Home = async () => {
               alt="Document"
               className="mx-auto"
             />
-            <AddDocumentBtn
-              userId={clerkUser.id}
-              email={clerkUser.emailAddresses[0].emailAddress}
-            />
+            <AddDocumentBtn />
           </div>
         )}
       </div>

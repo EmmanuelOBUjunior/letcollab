@@ -5,11 +5,11 @@ import { Button } from "./ui/button";
 import { createDocument } from "@/lib/actions/room.actions";
 import { useRouter } from "next/navigation";
 
-const AddDocumentBtn = ({ userId, email }: AddDocumentBtnProps) => {
+const AddDocumentBtn = () => {
     const router = useRouter()
   const addDocumentHandler = async() => {
     try {
-        const room = await createDocument({userId, email})
+        const room = await createDocument()
         if(room){
             router.push(`/documents/${room.id}`)
         }

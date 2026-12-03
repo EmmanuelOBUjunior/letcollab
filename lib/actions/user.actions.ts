@@ -2,10 +2,12 @@
 
 import { clerkClient } from "@clerk/nextjs/server";
 import { parseStringify } from "../utils";
-import { liveblocks } from "../liveblocks";
+import { requireRoomAccess, requireUser } from "../auth";
 
 export const getClerkUsers = async ({ userIds }: { userIds: string[] }) => {
   try {
+    await requireUser();
+
     const { data } = await (await clerkClient()).users.getUserList();
 
     const users = data.map((user) => ({
@@ -26,18 +28,16 @@ export const getClerkUsers = async ({ userIds }: { userIds: string[] }) => {
 
 export const getDocumentUsers = async ({
   roomId,
-  currentUser,
   text,
 }: {
   roomId: string;
-  currentUser: string;
   text: string;
 }) => {
   try {
-    const room = await liveblocks.getRoom(roomId);
+    const { user, room } = await requireRoomAccess(roomId, "view");
 
     const users = Object.keys(room.usersAccesses).filter(
-      (email) => email !== currentUser
+      (email) => email !== user.email
     );
     if (text.length) {
       const lowerCaseText = text.toLowerCase();

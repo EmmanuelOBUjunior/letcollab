@@ -9,7 +9,6 @@ const Collaborator = ({
   creatorId,
   email,
   collaborator,
-  user,
 }: CollaboratorProps) => {
   const [loading, setLoading] = useState(false);
   const [userType, setUserType] = useState(collaborator.userType || "viewer");
@@ -21,7 +20,6 @@ const Collaborator = ({
       roomId,
       email,
       userType: type as UserType,
-      updatedBy: user,
     });
 
     setLoading(false);

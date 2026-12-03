@@ -9,10 +9,7 @@ const Document = async ({ params }: SearchParamProps) => {
   const clerkUser = await currentUser();
   if (!clerkUser) redirect("/sign-in");
 
-  const room = await getDocument({
-    roomId: id,
-    userId: clerkUser.emailAddresses[0].emailAddress,
-  });
+  const room = await getDocument({ roomId: id });
   if(!room) redirect('/')
 
   const userIds = Object.keys(room.usersAccesses);

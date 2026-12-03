@@ -1,0 +1,38 @@
+import { currentUser } from "@clerk/nextjs/server";
+import { liveblocks } from "./liveblocks";
+
+// Server-only helpers. Keep this file free of "use server": its exports must
+// not become endpoints that the browser can call.
+
+export const requireUser = async () => {
+  const user = await currentUser();
+  if (!user) throw new Error("You must be signed in");
+
+  return {
+    id: user.id,
+    email: user.emailAddresses[0].emailAddress,
+    name: `${user.firstName} ${user.lastName}`,
+    avatar: user.imageUrl,
+  };
+};
+
+// Throws unless the signed-in user has the required access to the room.
+export const requireRoomAccess = async (
+  roomId: string,
+  level: "view" | "edit"
+) => {
+  const user = await requireUser();
+  const room = await liveblocks.getRoom(roomId);
+
+  const access: readonly string[] = Object.hasOwn(room.usersAccesses, user.email)
+    ? room.usersAccesses[user.email]
+    : [];
+  const canEdit = access.includes("room:write");
+  const canView = canEdit || access.includes("room:read");
+
+  if (level === "edit" ? !canEdit : !canView) {
+    throw new Error("You do not have access to this document");
+  }
+
+  return { user, room };
+};

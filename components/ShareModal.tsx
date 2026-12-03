@@ -1,6 +1,5 @@
 "use client";
 
-import { useSelf } from "@liveblocks/react/suspense";
 import { useState } from "react";
 import {
   Dialog,
@@ -24,7 +23,6 @@ const ShareModal = ({
   creatorId,
   currentUserType,
 }: ShareDocumentDialogProps) => {
-  const user = useSelf();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState("");
@@ -37,7 +35,6 @@ const ShareModal = ({
       roomId,
       email,
       userType: userType as UserType,
-      updatedBy: user.info,
     });
 
     setLoading(false);
@@ -95,7 +92,6 @@ const ShareModal = ({
                     creatorId = {creatorId}
                     email= {collaborator.email}
                     collaborator = {collaborator}
-                    user = {user.info}
                     />
                 ))}
             </ul>
