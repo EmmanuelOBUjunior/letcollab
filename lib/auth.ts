@@ -1,5 +1,6 @@
 import { currentUser } from "@clerk/nextjs/server";
 import { liveblocks } from "./liveblocks";
+import { getDisplayName } from "./utils";
 
 // Server-only helpers. Keep this file free of "use server": its exports must
 // not become endpoints that the browser can call.
@@ -8,10 +9,12 @@ export const requireUser = async () => {
   const user = await currentUser();
   if (!user) throw new Error("You must be signed in");
 
+  const email = user.emailAddresses[0].emailAddress;
+
   return {
     id: user.id,
-    email: user.emailAddresses[0].emailAddress,
-    name: `${user.firstName} ${user.lastName}`,
+    email,
+    name: getDisplayName(user.firstName, user.lastName, email),
     avatar: user.imageUrl,
   };
 };

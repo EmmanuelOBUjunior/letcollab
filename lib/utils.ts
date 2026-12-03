@@ -7,6 +7,13 @@ export function cn(...inputs: ClassValue[]) {
 
 export const parseStringify = (value: unknown) => JSON.parse(JSON.stringify(value));
 
+// Clerk names are optional, so fall back to the email.
+export const getDisplayName = (
+  firstName: string | null,
+  lastName: string | null,
+  email: string
+) => [firstName, lastName].filter(Boolean).join(' ') || email;
+
 export const getAccessType = (userType: UserType) => {
   switch (userType) {
     case 'creator':

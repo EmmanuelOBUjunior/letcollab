@@ -6,7 +6,6 @@ import { requireRoomAccess, requireUser } from "../auth";
 import { liveblocks } from "../liveblocks";
 import { revalidatePath } from "next/cache";
 import { getAccessType, parseStringify } from "../utils";
-import { redirect } from "next/navigation";
 import { title } from "process";
 
 type RoomPage = Awaited<ReturnType<typeof liveblocks.getRooms>>;
@@ -163,8 +162,9 @@ export const deleteDocument = async (roomId: string) => {
     await requireRoomAccess(roomId, "edit")
     await liveblocks.deleteRoom(roomId)
     revalidatePath('/')
-    redirect('/')
+    return true
   } catch (error) {
       console.log('Error happened while deleting a room: ', error)
+      return false
   }
 };

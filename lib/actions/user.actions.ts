@@ -1,7 +1,7 @@
 "use server";
 
 import { clerkClient } from "@clerk/nextjs/server";
-import { getUserColor, parseStringify } from "../utils";
+import { getDisplayName, getUserColor, parseStringify } from "../utils";
 import { requireRoomAccess, requireUser } from "../auth";
 
 // Clerk accepts at most 100 email addresses per lookup.
@@ -29,7 +29,11 @@ export const getClerkUsers = async ({ userIds }: { userIds: string[] }) => {
 
     const users = data.map((user) => ({
       id: user.id,
-      name: `${user.firstName} ${user.lastName}`,
+      name: getDisplayName(
+        user.firstName,
+        user.lastName,
+        user.emailAddresses[0].emailAddress
+      ),
       email: user.emailAddresses[0].emailAddress,
       avatar: user.imageUrl,
       color: getUserColor(user.id),

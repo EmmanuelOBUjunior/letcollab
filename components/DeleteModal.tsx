@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { deleteDocument } from "@/lib/actions/room.actions";
@@ -21,14 +22,24 @@ import { Button } from "./ui/button";
 const DeleteModal = ({ roomId }: DeleteModalProps) => {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const router = useRouter();
 
   const deleteDocumentHandler = async () => {
     setLoading(true);
+    setFailed(false);
 
     try {
-      await deleteDocument(roomId);
-      setOpen(false);
+      const deleted = await deleteDocument(roomId);
+
+      if (deleted) {
+        setOpen(false);
+        router.replace("/");
+      } else {
+        setFailed(true);
+      }
     } catch (error) {
+      setFailed(true);
       console.log("Error notif:", error);
     }
 
@@ -64,6 +75,12 @@ const DeleteModal = ({ roomId }: DeleteModalProps) => {
           </DialogDescription>
         </DialogHeader>
 
+        {failed && (
+          <p role="alert" className="text-sm text-red-500">
+            The document couldn&apos;t be deleted. Please try again.
+          </p>
+        )}
+
         <DialogFooter className="mt-5">
           <DialogClose asChild className="w-full bg-dark-400 text-white">
             Cancel
@@ -72,6 +89,7 @@ const DeleteModal = ({ roomId }: DeleteModalProps) => {
           <Button
             variant="destructive"
             onClick={deleteDocumentHandler}
+            disabled={loading}
             className="gradient-red w-full"
           >
             {loading ? "Deleting..." : "Delete"}
