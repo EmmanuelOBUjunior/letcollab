@@ -19,11 +19,44 @@ const CollaborativeRoom = ({
   currentUserType,
 }: CollaborativeRoomProps) => {
   const [documentTitle, setDocumentTitle] = useState(roomMetadata.title);
+  const [savedTitle, setSavedTitle] = useState(roomMetadata.title);
+  const [serverTitle, setServerTitle] = useState(roomMetadata.title);
   const [editing, setEditing] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  // Show a newer title from the server, unless this user is changing it.
+  if (serverTitle !== roomMetadata.title) {
+    setServerTitle(roomMetadata.title);
+    if (!editing && !loading) {
+      setDocumentTitle(roomMetadata.title);
+      setSavedTitle(roomMetadata.title);
+    }
+  }
+
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const saveTitle = useCallback(async () => {
+    if (!editing || loading) return;
+
+    setEditing(false);
+    if (documentTitle === savedTitle) return;
+
+    setLoading(true);
+    try {
+      const updatedDocument = await updateDocument(roomId, documentTitle);
+
+      if (updatedDocument) {
+        setSavedTitle(documentTitle);
+      } else {
+        setDocumentTitle(savedTitle);
+      }
+    } catch (error) {
+      console.error(error);
+      setDocumentTitle(savedTitle);
+    }
+    setLoading(false);
+  }, [roomId, documentTitle, savedTitle, editing, loading]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -31,8 +64,7 @@ const CollaborativeRoom = ({
         containerRef.current &&
         !containerRef.current.contains(e.target as Node)
       ) {
-        setEditing(false);
-        updateDocument(roomId, documentTitle);
+        saveTitle();
       }
     };
 
@@ -41,7 +73,7 @@ const CollaborativeRoom = ({
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [roomId, documentTitle]);
+  }, [saveTitle]);
 
   useEffect(() => {
     if (editing && inputRef.current) {
@@ -49,26 +81,8 @@ const CollaborativeRoom = ({
     }
   }, [editing]);
 
-  const updateTitleHandler = async (
-    e: React.KeyboardEvent<HTMLInputElement>
-  ) => {
-    if (e.key === "Enter") {
-      setLoading(true);
-
-      try {
-        if (documentTitle !== roomMetadata.title) {
-          const updatedDocument = await updateDocument(roomId, documentTitle);
-
-          if (updatedDocument) {
-            setEditing(false);
-          }
-        }
-      } catch (error) {
-        console.error(error);
-      }
-
-      setLoading(false);
-    }
+  const updateTitleHandler = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") saveTitle();
   };
 
   return (
