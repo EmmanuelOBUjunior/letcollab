@@ -47,7 +47,13 @@ const DeleteModal = ({ roomId }: DeleteModalProps) => {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(isOpen) => {
+        setOpen(isOpen);
+        setFailed(false);
+      }}
+    >
       <DialogTrigger asChild>
         <Button className="min-w-9 rounded-xl bg-transparent p-2 transition-all">
           <Image
@@ -82,8 +88,10 @@ const DeleteModal = ({ roomId }: DeleteModalProps) => {
         )}
 
         <DialogFooter className="mt-5">
-          <DialogClose asChild className="w-full bg-dark-400 text-white">
-            Cancel
+          <DialogClose asChild>
+            <Button type="button" className="w-full bg-dark-400 text-white">
+              Cancel
+            </Button>
           </DialogClose>
 
           <Button
