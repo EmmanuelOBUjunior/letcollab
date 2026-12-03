@@ -34,7 +34,7 @@ const Home = async () => {
               <AddDocumentBtn />
               </div> 
               <ul className="document-ul">
-                {roomDocuments.data.map(({id, metadata, createdAt}:any)=>(
+                {roomDocuments.data.map(({id, metadata, createdAt}: DocumentListItem)=>(
                   <li key={id} className="document-list-item">
                     <Link href={`/documents/${id}`} className="flex flex-1 items-center gap-4">
                       <div className="hidden rounded-md bg-dark-500 p-2 sm:block">

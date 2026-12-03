@@ -35,13 +35,22 @@ const Collaborator = ({
   return (
     <li className="flex items-center justify-between gap-2 py-3">
       <div className="flex gap-2">
-        <Image
-          src={collaborator.avatar}
-          alt={collaborator.name}
-          width={36}
-          height={36}
-          className="size-9 rounded-full"
-        />
+        {collaborator.avatar ? (
+          <Image
+            src={collaborator.avatar}
+            alt={collaborator.name}
+            width={36}
+            height={36}
+            className="size-9 rounded-full"
+          />
+        ) : (
+          <div
+            aria-hidden="true"
+            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-dark-400 text-sm uppercase text-white"
+          >
+            {collaborator.email.charAt(0)}
+          </div>
+        )}
         <div>
           <p className="line-clamp-1 text-sm font-semibold leading-4 text-white">
             {collaborator.name}

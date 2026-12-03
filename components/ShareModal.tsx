@@ -87,7 +87,7 @@ const ShareModal = ({
             <ul className="flex flex-col">
                 {collaborators.map((collaborator)=>(
                     <Collaborator
-                    key={collaborator.id}
+                    key={collaborator.email}
                     roomId= {roomId}
                     creatorId = {creatorId}
                     email= {collaborator.email}

@@ -15,9 +15,17 @@ const Document = async ({ params }: SearchParamProps) => {
   const userIds = Object.keys(room.usersAccesses);
   const users = await getClerkUsers({ userIds });
 
-  const userData = users.map((user: User) => ({
-    ...user,
-    userType: room.usersAccesses[user.email]?.includes("room:write")
+  // Invited people may not have an account yet, and the lookup can fail.
+  // Show their email instead so the document still opens.
+  const userData = userIds.map((email, index): User => ({
+    ...(users?.[index] ?? {
+      id: email === room.metadata.email ? room.metadata.creatorId : email,
+      name: email,
+      avatar: "",
+      color: "",
+    }),
+    email,
+    userType: room.usersAccesses[email]?.includes("room:write")
       ? "editor"
       : "viewer",
   }));

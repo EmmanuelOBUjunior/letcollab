@@ -15,6 +15,12 @@ declare type SearchParamProps = {
     email: string;
     title: string;
   };
+
+  declare type DocumentListItem = {
+    id: string;
+    metadata: RoomMetadata;
+    createdAt: string;
+  };
   
   declare type User = {
     id: string;

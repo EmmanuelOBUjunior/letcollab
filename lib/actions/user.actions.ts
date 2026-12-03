@@ -1,26 +1,42 @@
 "use server";
 
 import { clerkClient } from "@clerk/nextjs/server";
-import { parseStringify } from "../utils";
+import { getUserColor, parseStringify } from "../utils";
 import { requireRoomAccess, requireUser } from "../auth";
 
+// Clerk accepts at most 100 email addresses per lookup.
+const CLERK_BATCH_SIZE = 100;
+
+// Returns one entry per email, in order. Emails without an account are undefined.
 export const getClerkUsers = async ({ userIds }: { userIds: string[] }) => {
   try {
     await requireUser();
 
-    const { data } = await (await clerkClient()).users.getUserList();
+    // An empty filter would make Clerk return unrelated users.
+    const emails = Array.from(new Set(userIds)).filter(Boolean);
+    const client = await clerkClient();
+
+    const batches = [];
+    for (let i = 0; i < emails.length; i += CLERK_BATCH_SIZE) {
+      batches.push(
+        client.users.getUserList({
+          emailAddress: emails.slice(i, i + CLERK_BATCH_SIZE),
+          limit: CLERK_BATCH_SIZE,
+        })
+      );
+    }
+    const data = (await Promise.all(batches)).flatMap((batch) => batch.data);
 
     const users = data.map((user) => ({
       id: user.id,
       name: `${user.firstName} ${user.lastName}`,
       email: user.emailAddresses[0].emailAddress,
       avatar: user.imageUrl,
+      color: getUserColor(user.id),
     }));
-    const sortedUsers = userIds.map((email) =>
-      users.find((user) => user.email === email)
-    );
+    const usersByEmail = new Map(users.map((user) => [user.email, user]));
 
-    return parseStringify(sortedUsers);
+    return userIds.map((email) => usersByEmail.get(email));
   } catch (error) {
     console.log("Could not get users", error);
   }
