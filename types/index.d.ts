@@ -32,6 +32,8 @@ declare type SearchParamProps = {
     userType?: UserType;
   };
   
+  declare type ShareResult = { error?: string };
+
   declare type ShareDocumentParams = {
     roomId: string;
     email: string;

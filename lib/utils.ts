@@ -7,6 +7,8 @@ export function cn(...inputs: ClassValue[]) {
 
 export const parseStringify = (value: unknown) => JSON.parse(JSON.stringify(value));
 
+export const normalizeEmail = (email: string) => email.trim().toLowerCase();
+
 // Clerk names are optional, so fall back to the email.
 export const getDisplayName = (
   firstName: string | null,

@@ -5,7 +5,7 @@ import { nanoid } from "nanoid";
 import { requireRoomAccess, requireUser } from "../auth";
 import { liveblocks } from "../liveblocks";
 import { revalidatePath } from "next/cache";
-import { getAccessType, parseStringify } from "../utils";
+import { getAccessType, normalizeEmail, parseStringify } from "../utils";
 import { title } from "process";
 
 type RoomPage = Awaited<ReturnType<typeof liveblocks.getRooms>>;
@@ -91,29 +91,40 @@ export const getDocuments = async () => {
 
 export const updateDocumentAccess = async ({
   roomId,
-  email,
+  email: rawEmail,
   userType,
-}: ShareDocumentParams) => {
+}: ShareDocumentParams): Promise<ShareResult> => {
   try {
     const { user: updatedBy, room: currentRoom } = await requireRoomAccess(
       roomId,
       "edit"
     );
-    if (currentRoom.metadata.email === email) {
-      throw new Error("You cannot change the owner's access");
+
+    const email = normalizeEmail(rawEmail);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return { error: "Enter a valid email address." };
+    }
+    if (normalizeEmail(String(currentRoom.metadata.email)) === email) {
+      return { error: "The owner's access can't be changed." };
     }
 
-    const usersAccesses: RoomAccesses = {
+    const usersAccesses: Record<string, AccessType | null> = {
       [email]: getAccessType(userType) as AccessType,
     };
-    const room = await liveblocks.updateRoom(roomId, { usersAccesses });
+    // Replace entries saved earlier with different capital letters.
+    for (const savedEmail of Object.keys(currentRoom.usersAccesses)) {
+      if (savedEmail !== email && normalizeEmail(savedEmail) === email) {
+        usersAccesses[savedEmail] = null;
+      }
+    }
+    await liveblocks.updateRoom(roomId, { usersAccesses });
 
-    if (room) {
-      const notificationId = nanoid()
+    // Access is already saved, so a failed notification is not a failed share.
+    try {
       await liveblocks.triggerInboxNotification({
-        userId:email,
-        kind: '$documentAccess',
-        subjectId: notificationId,
+        userId: email,
+        kind: "$documentAccess",
+        subjectId: nanoid(),
         activityData: {
           userType,
           title: `You have being granted ${userType} access to the document by ${updatedBy.name}`,
@@ -121,14 +132,17 @@ export const updateDocumentAccess = async ({
           avatar: updatedBy.avatar,
           email: updatedBy.email,
         },
-        roomId
-      })
+        roomId,
+      });
+    } catch (error) {
+      console.log("Error happened while sending a share notification", error);
     }
 
     revalidatePath(`/documents/${roomId}`);
-    return parseStringify(room);
+    return {};
   } catch (error) {
     console.log("Error happened while updating a room access", error);
+    return { error: "Access couldn't be updated. Please try again." };
   }
 };
 
@@ -138,22 +152,23 @@ export const removeCollaborator = async ({
 }: {
   roomId: string;
   email: string;
-}) => {
+}): Promise<ShareResult> => {
   try {
     const { room } = await requireRoomAccess(roomId, "edit");
     if (room.metadata.email === email) {
-      throw new Error("You cannot remove yourself from the document");
+      return { error: "The owner can't be removed." };
     }
-    const updatedRoom = await liveblocks.updateRoom(roomId, {
+    await liveblocks.updateRoom(roomId, {
       usersAccesses: {
         [email]: null,
       },
     });
 
     revalidatePath(`/documents/${roomId}`);
-    return parseStringify(updatedRoom);
+    return {};
   } catch (error) {
     console.log("Error happened while trying to remove collaborator:", error);
+    return { error: "This person couldn't be removed. Please try again." };
   }
 };
 

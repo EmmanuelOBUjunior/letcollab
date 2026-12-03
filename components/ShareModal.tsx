@@ -25,17 +25,29 @@ const ShareModal = ({
 }: ShareDocumentDialogProps) => {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [invited, setInvited] = useState("");
   const [email, setEmail] = useState("");
   const [userType, setUserType] = useState<UserType>("viewer");
 
   const shareDocumentHandler = async () => {
     setLoading(true);
+    setError("");
+    setInvited("");
 
-    await updateDocumentAccess({
-      roomId,
-      email,
-      userType: userType as UserType,
-    });
+    try {
+      const result = await updateDocumentAccess({ roomId, email, userType });
+
+      if (result.error) {
+        setError(result.error);
+      } else {
+        setInvited(email.trim());
+        setEmail("");
+      }
+    } catch (error) {
+      console.error(error);
+      setError("Something went wrong. Please try again.");
+    }
 
     setLoading(false);
   };
@@ -73,7 +85,11 @@ const ShareModal = ({
               id="email"
               placeholder="Enter email address"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setError("");
+                setInvited("");
+              }}
               className="share-input"
             />
             <UserTypeSelector userType={userType} setUserType={setUserType} />
@@ -82,6 +98,17 @@ const ShareModal = ({
                 {loading ? 'Sending...' : 'Invite'}
             </Button>
         </div>
+
+        {error && (
+          <p role="alert" className="text-sm text-red-500">
+            {error}
+          </p>
+        )}
+        {invited && (
+          <p role="status" className="text-sm text-blue-100">
+            Access saved for {invited}.
+          </p>
+        )}
 
         <div className="my-2 space-y-2">
             <ul className="flex flex-col">

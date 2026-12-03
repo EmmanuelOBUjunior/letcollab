@@ -13,23 +13,35 @@ const Collaborator = ({
   const [loading, setLoading] = useState(false);
   const [userType, setUserType] = useState(collaborator.userType || "viewer");
 
-  const shareDocumentHandler = async (type: string) => {
+  const [error, setError] = useState("");
+
+  const runAction = async (action: () => Promise<ShareResult>) => {
     setLoading(true);
+    setError("");
 
-    await updateDocumentAccess({
-      roomId,
-      email,
-      userType: type as UserType,
-    });
+    let result: ShareResult;
+    try {
+      result = await action();
+    } catch (error) {
+      console.error(error);
+      result = { error: "Something went wrong. Please try again." };
+    }
 
+    setError(result.error ?? "");
     setLoading(false);
+    return result;
+  };
+
+  const shareDocumentHandler = async (type: string) => {
+    const previousType = userType;
+    const result = await runAction(() =>
+      updateDocumentAccess({ roomId, email, userType: type as UserType })
+    );
+
+    if (result.error) setUserType(previousType);
   };
   const removeCollaboratorHandler = async (email: string) => {
-    setLoading(true)
-    await removeCollaborator({roomId, email})
-    
-    setLoading(false)
-
+    await runAction(() => removeCollaborator({ roomId, email }));
   };
 
   return (
@@ -61,6 +73,11 @@ const Collaborator = ({
           <p className="text-sm font-light text-blue-100">
             {collaborator.email}
           </p>
+          {error && (
+            <p role="alert" className="text-sm text-red-500">
+              {error}
+            </p>
+          )}
         </div>
       </div>
       {creatorId === collaborator.id ? (
