@@ -80,7 +80,13 @@ export const updateDocumentAccess = async ({
   userType,
 }: ShareDocumentParams) => {
   try {
-    const { user: updatedBy } = await requireRoomAccess(roomId, "edit");
+    const { user: updatedBy, room: currentRoom } = await requireRoomAccess(
+      roomId,
+      "edit"
+    );
+    if (currentRoom.metadata.email === email) {
+      throw new Error("You cannot change the owner's access");
+    }
 
     const usersAccesses: RoomAccesses = {
       [email]: getAccessType(userType) as AccessType,

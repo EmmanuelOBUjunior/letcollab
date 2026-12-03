@@ -14,6 +14,7 @@ const Home = async () => {
   const clerkUser = await currentUser();
   if (!clerkUser) redirect("/sign-in");
 
+  const email = clerkUser.emailAddresses[0].emailAddress;
   const roomDocuments  = await getDocuments()
 
   return (
@@ -34,7 +35,7 @@ const Home = async () => {
               <AddDocumentBtn />
               </div> 
               <ul className="document-ul">
-                {roomDocuments.data.map(({id, metadata, createdAt}: DocumentListItem)=>(
+                {roomDocuments.data.map(({id, metadata, usersAccesses, createdAt}: DocumentListItem)=>(
                   <li key={id} className="document-list-item">
                     <Link href={`/documents/${id}`} className="flex flex-1 items-center gap-4">
                       <div className="hidden rounded-md bg-dark-500 p-2 sm:block">
@@ -45,7 +46,7 @@ const Home = async () => {
                         <p className="text-sm font-light text-blue-100">Created about {dateConverter(createdAt)}</p>
                       </div> 
                     </Link>
-                    <DeleteModal roomId = {id}/>
+                    {usersAccesses[email]?.[0] === "room:write" && <DeleteModal roomId = {id}/>}
                   </li>
                 ))}
               </ul>

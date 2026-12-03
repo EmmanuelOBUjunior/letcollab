@@ -19,6 +19,7 @@ declare type SearchParamProps = {
   declare type DocumentListItem = {
     id: string;
     metadata: RoomMetadata;
+    usersAccesses: RoomAccesses;
     createdAt: string;
   };
   
