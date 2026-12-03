@@ -1,5 +1,6 @@
 "use server";
 
+import type { RoomData } from "@liveblocks/node";
 import { nanoid } from "nanoid";
 import { requireRoomAccess, requireUser } from "../auth";
 import { liveblocks } from "../liveblocks";
@@ -7,6 +8,8 @@ import { revalidatePath } from "next/cache";
 import { getAccessType, parseStringify } from "../utils";
 import { redirect } from "next/navigation";
 import { title } from "process";
+
+type RoomPage = Awaited<ReturnType<typeof liveblocks.getRooms>>;
 
 export const createDocument = async () => {
   const roomId = nanoid();
@@ -67,8 +70,21 @@ export const updateDocument = async (roomId: string, title: string) => {
 export const getDocuments = async () => {
   try {
     const { email } = await requireUser();
-    const rooms = await liveblocks.getRooms({ userId: email });
-    return parseStringify(rooms);
+
+    // Liveblocks returns documents in batches, so keep going until the last one.
+    const rooms: RoomData[] = [];
+    let cursor: string | null = null;
+    do {
+      const page: RoomPage = await liveblocks.getRooms({
+        userId: email,
+        limit: 100,
+        ...(cursor && { startingAfter: cursor }),
+      });
+      rooms.push(...page.data);
+      cursor = page.nextCursor;
+    } while (cursor);
+
+    return parseStringify({ data: rooms });
   } catch (error) {
     console.log("Error happened while getting all room: ", error);
   }
