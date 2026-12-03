@@ -10,8 +10,9 @@ const Header = ({children, className}: HeaderProps) => {
       alt="Logo with name"
       src='/assets/icons/logo.svg'
       className="hidden md:block"
-      width={120}
+      width={114}
       height={32}
+      priority
       />
       <Image
       alt="Logo without name"
