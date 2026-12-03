@@ -13,7 +13,7 @@ const UserTypeSelector = ({
 }: UserTypeSelectorParams) => {
   const accessChangeHandler = (type:UserType) => {
     setUserType(type)
-    onClickHandler && onClickHandler(type)
+    onClickHandler?.(type)
   };
   return (
     <Select

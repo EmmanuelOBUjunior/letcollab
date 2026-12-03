@@ -6,7 +6,6 @@ import { requireRoomAccess, requireUser } from "../auth";
 import { liveblocks } from "../liveblocks";
 import { revalidatePath } from "next/cache";
 import { getAccessType, normalizeEmail, parseStringify } from "../utils";
-import { title } from "process";
 
 type RoomPage = Awaited<ReturnType<typeof liveblocks.getRooms>>;
 
