@@ -99,7 +99,7 @@ const DocumentTitle = ({
             <span className="truncate">{savedTitle}</span>
             <Pencil
               aria-hidden="true"
-              className="size-4 shrink-0 text-blue-100 opacity-60 group-hover:opacity-100"
+              className="hidden size-4 shrink-0 text-blue-100 opacity-60 group-hover:opacity-100 sm:block"
             />
             <span className="sr-only">(rename)</span>
           </button>

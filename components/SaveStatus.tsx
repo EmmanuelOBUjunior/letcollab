@@ -31,8 +31,8 @@ const SaveStatus = () => {
     <p
       role="status"
       title={hint}
-      className={`flex shrink-0 items-center gap-1 text-xs ${
-        offline ? "text-amber-300" : "text-blue-100/70"
+      className={`shrink-0 items-center gap-1 text-xs ${
+        offline ? "flex text-amber-300" : "hidden text-blue-100/70 sm:flex"
       }`}
     >
       {icon}

@@ -25,7 +25,7 @@ const CollaborativeRoom = ({
     <RoomProvider id={roomId}>
       <ClientSideSuspense fallback={<Loader />}>
         <div className="collaborative-room">
-          <Header className="gap-3" hideLogoOnMobile>
+          <Header className="gap-2 px-3 sm:gap-3 sm:px-4" hideLogoOnMobile>
             <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-2">
               <Link
                 href="/"
@@ -60,7 +60,9 @@ const CollaborativeRoom = ({
                 <SignInButton />
               </SignedOut>
               <SignedIn>
-                <UserButton />
+                <div className="hidden sm:block">
+                  <UserButton />
+                </div>
               </SignedIn>
             </div>
           </Header>
