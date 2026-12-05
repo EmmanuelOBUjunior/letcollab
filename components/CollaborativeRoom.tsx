@@ -12,6 +12,7 @@ import DocumentMenu from "./DocumentMenu";
 import DocumentTitle from "./DocumentTitle";
 import SaveStatus from "./SaveStatus";
 import ShareModal from "./ShareModal";
+import { DevTiming } from "./DevTiming"; // TEMPORARY
 
 const CollaborativeRoom = ({
   roomId,
@@ -23,8 +24,10 @@ const CollaborativeRoom = ({
 
   return (
     <RoomProvider id={roomId}>
+      <DevTiming step="1 page arrived, connecting to room" />
       <ClientSideSuspense fallback={<Loader />}>
         <div className="collaborative-room">
+          <DevTiming step="2 room connected, header shown" />
           <Header className="gap-2 px-3 sm:gap-3 sm:px-4" hideLogoOnMobile>
             <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-2">
               <Link

@@ -1,12 +1,13 @@
 import { currentUser } from "@clerk/nextjs/server";
 import { liveblocks } from "./liveblocks";
 import { getDisplayName } from "./utils";
+import { timed } from "./devTiming"; // TEMPORARY
 
 // Server-only helpers. Keep this file free of "use server": its exports must
 // not become endpoints that the browser can call.
 
 export const requireUser = async () => {
-  const user = await currentUser();
+  const user = await timed("server: Clerk currentUser", () => currentUser()); // TEMPORARY
   if (!user) throw new Error("You must be signed in");
 
   const email = user.emailAddresses[0].emailAddress;
@@ -25,7 +26,7 @@ export const requireRoomAccess = async (
   level: "view" | "edit"
 ) => {
   const user = await requireUser();
-  const room = await liveblocks.getRoom(roomId);
+  const room = await timed("server: Liveblocks getRoom", () => liveblocks.getRoom(roomId)); // TEMPORARY
 
   const access: readonly string[] = Object.hasOwn(room.usersAccesses, user.email)
     ? room.usersAccesses[user.email]

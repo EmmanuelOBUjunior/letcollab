@@ -3,17 +3,21 @@ import { getDocument } from "@/lib/actions/room.actions";
 import { getClerkUsers } from "@/lib/actions/user.actions";
 import { currentUser } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
+import { note, timed } from "@/lib/devTiming"; // TEMPORARY
 
 const Document = async ({ params }: SearchParamProps) => {
   const { id } = await params;
-  const clerkUser = await currentUser();
+  note("---- document page request");
+  const pageStart = performance.now(); // TEMPORARY
+  const clerkUser = await timed("page: currentUser", () => currentUser());
   if (!clerkUser) redirect("/sign-in");
 
-  const room = await getDocument({ roomId: id });
+  const room = await timed("page: getDocument", () => getDocument({ roomId: id }));
   if(!room) redirect('/')
 
   const userIds = Object.keys(room.usersAccesses);
-  const users = await getClerkUsers({ userIds });
+  const users = await timed("page: getClerkUsers", () => getClerkUsers({ userIds }));
+  note(`page: server total ${Math.round(performance.now() - pageStart)} ms`); // TEMPORARY
 
   // Invited people may not have an account yet, and the lookup can fail.
   // Show their email instead so the document still opens.

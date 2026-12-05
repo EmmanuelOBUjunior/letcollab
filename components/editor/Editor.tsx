@@ -13,6 +13,7 @@ import React from 'react';
 
 import { FloatingComposer, FloatingThreads, liveblocksConfig, LiveblocksPlugin, useEditorStatus } from '@liveblocks/react-lexical'
 import Loader from '../Loader';
+import { DevTiming } from '../DevTiming'; // TEMPORARY
 
 import FloatingToolbarPlugin from './plugins/FloatingToolbarPlugin'
 import { useThreads } from '@liveblocks/react/suspense';
@@ -48,6 +49,7 @@ export function Editor({ currentUserType }: { roomId: string, currentUserType: U
 
   return (
     <LexicalComposer initialConfig={initialConfig}>
+      <DevTiming step={'3 editor status: ' + status} />
       <div className="editor-container size-full">
         {canEdit && (
           <div className="toolbar-wrapper flex min-w-full justify-between">
