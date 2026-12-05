@@ -25,8 +25,11 @@ export const requireRoomAccess = async (
   roomId: string,
   level: "view" | "edit"
 ) => {
-  const user = await requireUser();
-  const room = await timed("server: Liveblocks getRoom", () => liveblocks.getRoom(roomId)); // TEMPORARY
+  // Neither lookup needs the other, so run them at the same time.
+  const [user, room] = await Promise.all([
+    requireUser(),
+    timed("server: Liveblocks getRoom", () => liveblocks.getRoom(roomId)), // TEMPORARY
+  ]);
 
   const access: readonly string[] = Object.hasOwn(room.usersAccesses, user.email)
     ? room.usersAccesses[user.email]

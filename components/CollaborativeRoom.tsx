@@ -25,53 +25,59 @@ const CollaborativeRoom = ({
   return (
     <RoomProvider id={roomId}>
       <DevTiming step="1 page arrived, connecting to room" />
-      <ClientSideSuspense fallback={<Loader />}>
-        <div className="collaborative-room">
-          <DevTiming step="2 room connected, header shown" />
-          <Header className="gap-2 px-3 sm:gap-3 sm:px-4" hideLogoOnMobile>
-            <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-2">
-              <Link
-                href="/"
-                title="All documents"
-                className="flex shrink-0 items-center gap-1 rounded-md p-1.5 text-sm text-blue-100 hover:bg-dark-400 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-              >
-                <ArrowLeft aria-hidden="true" className="size-5" />
-                <span className="sr-only lg:not-sr-only">Documents</span>              </Link>
-              <DocumentTitle
-                roomId={roomId}
-                title={roomMetadata.title}
-                canEdit={canEdit}
-              />
-              {canEdit ? (
+      {/* The title bar shows at once; only parts that need the live room wait. */}
+      <div className="collaborative-room">
+        <Header className="gap-2 px-3 sm:gap-3 sm:px-4" hideLogoOnMobile>
+          <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-2">
+            <Link
+              href="/"
+              title="All documents"
+              className="flex shrink-0 items-center gap-1 rounded-md p-1.5 text-sm text-blue-100 hover:bg-dark-400 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+            >
+              <ArrowLeft aria-hidden="true" className="size-5" />
+              <span className="sr-only lg:not-sr-only">Documents</span>
+            </Link>
+            <DocumentTitle
+              roomId={roomId}
+              title={roomMetadata.title}
+              canEdit={canEdit}
+            />
+            {canEdit ? (
+              <ClientSideSuspense fallback={null}>
                 <SaveStatus />
-              ) : (
-                <p className="view-only-tag shrink-0">View only</p>
-              )}
-            </div>
-            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+              </ClientSideSuspense>
+            ) : (
+              <p className="view-only-tag shrink-0">View only</p>
+            )}
+          </div>
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <ClientSideSuspense fallback={null}>
               <ActiveCollaborators />
-              <ShareModal
-                roomId={roomId}
-                collaborators={users}
-                creatorId={roomMetadata.creatorId}
-                currentUserType={currentUserType}
-              />
-              {canEdit && (
-                <DocumentMenu roomId={roomId} title={roomMetadata.title} />
-              )}
-              <SignedOut>
-                <SignInButton />
-              </SignedOut>
-              <SignedIn>
-                <div className="hidden sm:block">
-                  <UserButton />
-                </div>
-              </SignedIn>
-            </div>
-          </Header>
+            </ClientSideSuspense>
+            <ShareModal
+              roomId={roomId}
+              collaborators={users}
+              creatorId={roomMetadata.creatorId}
+              currentUserType={currentUserType}
+            />
+            {canEdit && (
+              <DocumentMenu roomId={roomId} title={roomMetadata.title} />
+            )}
+            <SignedOut>
+              <SignInButton />
+            </SignedOut>
+            <SignedIn>
+              <div className="hidden sm:block">
+                <UserButton />
+              </div>
+            </SignedIn>
+          </div>
+        </Header>
+        <ClientSideSuspense fallback={<Loader className="h-auto flex-1" />}>
+          <DevTiming step="2 room connected" />
           <Editor roomId={roomId} currentUserType={currentUserType} />
-        </div>
-      </ClientSideSuspense>
+        </ClientSideSuspense>
+      </div>
     </RoomProvider>
   );
 };

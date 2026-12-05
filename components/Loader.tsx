@@ -1,10 +1,11 @@
 import Image from "next/image"
+import { cn } from "@/lib/utils"
 
-const Loader = () => {
+const Loader = ({ className }: { className?: string }) => {
   return (
-    <div className="loader">
+    <div className={cn("loader", className)}>
       <Image
-      alt="loader"
+      alt=""
       src='/assets/icons/loader.svg'
       width={32}
       height={32}

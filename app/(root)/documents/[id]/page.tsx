@@ -9,10 +9,12 @@ const Document = async ({ params }: SearchParamProps) => {
   const { id } = await params;
   note("---- document page request");
   const pageStart = performance.now(); // TEMPORARY
-  const clerkUser = await timed("page: currentUser", () => currentUser());
+  // Both start at once; the document lookup checks access itself.
+  const [clerkUser, room] = await Promise.all([
+    timed("page: currentUser", () => currentUser()),
+    timed("page: getDocument", () => getDocument({ roomId: id })),
+  ]);
   if (!clerkUser) redirect("/sign-in");
-
-  const room = await timed("page: getDocument", () => getDocument({ roomId: id }));
   if(!room) redirect('/')
 
   const userIds = Object.keys(room.usersAccesses);
