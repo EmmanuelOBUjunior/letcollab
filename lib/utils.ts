@@ -40,17 +40,22 @@ export const dateConverter = (timestamp: string): string => {
   const diffInHours: number = diffInMinutes / 60;
   const diffInDays: number = diffInHours / 24;
 
+  const ago = (amount: number, unit: string) => {
+    const count = Math.floor(amount);
+    return `${count} ${unit}${count === 1 ? '' : 's'} ago`;
+  };
+
   switch (true) {
-    case diffInDays > 7:
-      return `${Math.floor(diffInDays / 7)} weeks ago`;
-    case diffInDays >= 1 && diffInDays <= 7:
-      return `${Math.floor(diffInDays)} days ago`;
+    case diffInDays >= 7:
+      return ago(diffInDays / 7, 'week');
+    case diffInDays >= 1:
+      return ago(diffInDays, 'day');
     case diffInHours >= 1:
-      return `${Math.floor(diffInHours)} hours ago`;
+      return ago(diffInHours, 'hour');
     case diffInMinutes >= 1:
-      return `${Math.floor(diffInMinutes)} minutes ago`;
+      return ago(diffInMinutes, 'minute');
     default:
-      return 'Just now';
+      return 'just now';
   }
 };
 

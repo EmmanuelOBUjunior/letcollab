@@ -19,7 +19,7 @@ import {
 
 import { Button } from "./ui/button";
 
-const DeleteModal = ({ roomId }: DeleteModalProps) => {
+const DeleteModal = ({ roomId, title }: DeleteModalProps) => {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -55,10 +55,13 @@ const DeleteModal = ({ roomId }: DeleteModalProps) => {
       }}
     >
       <DialogTrigger asChild>
-        <Button className="min-w-9 rounded-xl bg-transparent p-2 transition-all">
+        <Button
+          aria-label={title ? `Delete ${title}` : "Delete document"}
+          className="min-w-9 rounded-xl bg-transparent p-2 transition-all hover:bg-dark-400 focus-visible:ring-blue-400 focus-visible:ring-offset-0"
+        >
           <Image
             src="/assets/icons/delete.svg"
-            alt="delete"
+            alt=""
             width={20}
             height={20}
             className="mt-1"
@@ -69,15 +72,15 @@ const DeleteModal = ({ roomId }: DeleteModalProps) => {
         <DialogHeader>
           <Image
             src="/assets/icons/delete-modal.svg"
-            alt="delete"
+            alt=""
             width={48}
             height={48}
             className="mb-4"
           />
           <DialogTitle>Delete document</DialogTitle>
-          <DialogDescription>
-            Are you sure you want to delete this document? This action cannot be
-            undone.
+          <DialogDescription className="break-words text-blue-100">
+            {title ? <>&ldquo;{title}&rdquo;</> : "This document"} will be deleted
+            for everyone. You can&apos;t undo this.
           </DialogDescription>
         </DialogHeader>
 

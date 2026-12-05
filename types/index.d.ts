@@ -21,6 +21,28 @@ declare type SearchParamProps = {
     metadata: RoomMetadata;
     usersAccesses: RoomAccesses;
     createdAt: string;
+    lastConnectionAt?: string;
+  };
+
+  declare type DocumentPerson = {
+    email: string;
+    name: string;
+    avatar: string;
+    color: string;
+  };
+
+  declare type DocumentRow = {
+    id: string;
+    title: string;
+    isOwner: boolean;
+    canEdit: boolean;
+    canDelete: boolean;
+    ownerName: string;
+    ownerColor: string;
+    sharing: string;
+    activity: string;
+    people: DocumentPerson[];
+    peopleCount: number;
   };
   
   declare type User = {
@@ -72,6 +94,6 @@ declare type SearchParamProps = {
     currentUserType: UserType;
   };
   
-  declare type DeleteModalProps = { roomId: string };
+  declare type DeleteModalProps = { roomId: string; title?: string };
   
   declare type ThreadWrapperProps = { thread: ThreadData<BaseMetadata> };
