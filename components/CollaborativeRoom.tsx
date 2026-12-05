@@ -18,6 +18,7 @@ const CollaborativeRoom = ({
   roomMetadata,
   users,
   currentUserType,
+  currentUserEmail,
 }: CollaborativeRoomProps) => {
   const canEdit = currentUserType === "editor";
 
@@ -57,6 +58,8 @@ const CollaborativeRoom = ({
               collaborators={users}
               creatorId={roomMetadata.creatorId}
               currentUserType={currentUserType}
+              currentUserEmail={currentUserEmail}
+              title={roomMetadata.title}
             />
             {canEdit && (
               <DocumentMenu roomId={roomId} title={roomMetadata.title} />

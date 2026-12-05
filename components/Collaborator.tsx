@@ -1,99 +1,165 @@
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { X } from "lucide-react";
 import UserTypeSelector from "./UserTypeSelector";
 import { Button } from "./ui/button";
-import { removeCollaborator, updateDocumentAccess } from "@/lib/actions/room.actions";
+import {
+  removeCollaborator,
+  updateDocumentAccess,
+} from "@/lib/actions/room.actions";
+
+const accessText = { editor: "can edit", viewer: "can view", creator: "Owner" };
 
 const Collaborator = ({
   roomId,
   creatorId,
-  email,
   collaborator,
+  isYou,
+  canManage,
 }: CollaboratorProps) => {
-  const [loading, setLoading] = useState(false);
-  const [userType, setUserType] = useState(collaborator.userType || "viewer");
-
+  const [busy, setBusy] = useState(false);
+  const [userType, setUserType] = useState<UserType>(
+    collaborator.userType || "viewer"
+  );
+  const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
 
-  const runAction = async (action: () => Promise<ShareResult>) => {
-    setLoading(true);
+  const { email } = collaborator;
+  // People without an account (or whose lookup failed) only have an email.
+  const hasName = collaborator.name && collaborator.name !== email;
+  const displayName = hasName ? collaborator.name : email;
+  const isOwner = creatorId === collaborator.id;
+
+  // Show a newer access level after the list refreshes.
+  useEffect(() => {
+    setUserType(collaborator.userType || "viewer");
+  }, [collaborator.userType]);
+
+  useEffect(() => {
+    if (!saved) return;
+    const timer = setTimeout(() => setSaved(false), 2500);
+    return () => clearTimeout(timer);
+  }, [saved]);
+
+  const run = async (action: () => Promise<ShareResult>) => {
+    setBusy(true);
     setError("");
-
+    setSaved(false);
     let result: ShareResult;
     try {
       result = await action();
-    } catch (error) {
-      console.error(error);
-      result = { error: "Something went wrong. Please try again." };
+    } catch (err) {
+      console.error(err);
+      result = { error: "Something went wrong. Try again." };
     }
-
     setError(result.error ?? "");
-    setLoading(false);
+    setBusy(false);
     return result;
   };
 
-  const shareDocumentHandler = async (type: string) => {
-    const previousType = userType;
-    const result = await runAction(() =>
+  const changeAccess = async (type: string) => {
+    const previous = userType;
+    const result = await run(() =>
       updateDocumentAccess({ roomId, email, userType: type as UserType })
     );
+    if (result.error) setUserType(previous);
+    else setSaved(true);
+  };
 
-    if (result.error) setUserType(previousType);
+  const remove = async () => {
+    const result = await run(() => removeCollaborator({ roomId, email }));
+    if (result.error) setConfirming(false);
   };
-  const removeCollaboratorHandler = async (email: string) => {
-    await runAction(() => removeCollaborator({ roomId, email }));
-  };
+
+  const showControls = canManage && !isOwner && !isYou;
 
   return (
-    <li className="flex items-center justify-between gap-2 py-3">
-      <div className="flex gap-2">
+    <li className="py-3">
+      <div className="flex items-center gap-3">
         {collaborator.avatar ? (
           <Image
             src={collaborator.avatar}
-            alt={collaborator.name}
+            alt=""
             width={36}
             height={36}
-            className="size-9 rounded-full"
+            className="size-9 shrink-0 rounded-full"
           />
         ) : (
           <div
             aria-hidden="true"
             className="flex size-9 shrink-0 items-center justify-center rounded-full bg-dark-400 text-sm uppercase text-white"
           >
-            {collaborator.email.charAt(0)}
+            {displayName.charAt(0)}
           </div>
         )}
-        <div>
-          <p className="line-clamp-1 text-sm font-semibold leading-4 text-white">
-            {collaborator.name}
-            <span className="text-10-regular pl-2 text-blue-100">
-              {loading && "updating..."}
-            </span>
+
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold text-white">
+            {displayName}
+            {isYou && <span className="font-normal text-blue-100"> (you)</span>}
           </p>
-          <p className="text-sm font-light text-blue-100">
-            {collaborator.email}
-          </p>
-          {error && (
-            <p role="alert" className="text-sm text-red-500">
-              {error}
-            </p>
+          {hasName && (
+            <p className="truncate text-sm text-blue-100/70">{email}</p>
           )}
         </div>
+
+        {showControls ? (
+          <div className="flex shrink-0 items-center">
+            <UserTypeSelector
+              userType={userType}
+              setUserType={setUserType}
+              onClickHandler={changeAccess}
+              label={`Access for ${displayName}`}
+            />
+            <button
+              type="button"
+              onClick={() => setConfirming(true)}
+              disabled={busy}
+              aria-label={`Remove ${displayName}`}
+              title={`Remove ${displayName}`}
+              className="flex size-8 items-center justify-center rounded-md text-blue-100 hover:bg-dark-400 hover:text-red-400 disabled:opacity-50"
+            >
+              <X aria-hidden="true" className="size-4" />
+            </button>
+          </div>
+        ) : (
+          <p className="shrink-0 text-sm text-blue-100">
+            {isOwner ? "Owner" : accessText[userType]}
+          </p>
+        )}
       </div>
-      {creatorId === collaborator.id ? (
-        <p className="text-sm text-blue-100">Owner</p>
-      ) : (
-        <div className="flex items-center">
-          <UserTypeSelector
-            userType={userType as UserType}
-            setUserType={setUserType || "viewer"}
-            onClickHandler={shareDocumentHandler}
-          />
+
+      <div aria-live="polite" className="pl-12">
+        {busy && !confirming && (
+          <p className="pt-1 text-xs text-blue-100/70">Saving...</p>
+        )}
+        {saved && <p className="pt-1 text-xs text-green-400">Saved</p>}
+        {error && (
+          <p role="alert" className="pt-1 text-sm text-red-400">
+            {error}
+          </p>
+        )}
+      </div>
+
+      {confirming && (
+        <div className="ml-12 mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-dark-400/60 p-2 text-sm text-white">
+          <span className="mr-auto">Remove {displayName}?</span>
           <Button
             type="button"
-            onClick={() => removeCollaboratorHandler(collaborator.email)}
+            onClick={() => setConfirming(false)}
+            disabled={busy}
+            className="h-8 bg-dark-400 px-3 text-white hover:bg-dark-500"
           >
-            Remove
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            onClick={remove}
+            disabled={busy}
+            className="gradient-red h-8 px-3"
+          >
+            {busy ? "Removing..." : "Remove"}
           </Button>
         </div>
       )}

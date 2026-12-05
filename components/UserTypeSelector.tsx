@@ -10,22 +10,27 @@ const UserTypeSelector = ({
   userType,
   setUserType,
   onClickHandler,
+  label = "Access",
 }: UserTypeSelectorParams) => {
-  const accessChangeHandler = (type:UserType) => {
-    setUserType(type)
-    onClickHandler?.(type)
+  const accessChangeHandler = (type: UserType) => {
+    setUserType(type);
+    onClickHandler?.(type);
   };
   return (
     <Select
       value={userType}
       onValueChange={(type: UserType) => accessChangeHandler(type)}
     >
-      <SelectTrigger className="shad-select">
-        <SelectValue/>
+      <SelectTrigger aria-label={label} className="shad-select">
+        <SelectValue />
       </SelectTrigger>
       <SelectContent className="border-none bg-dark-200">
-        <SelectItem value="viewer" className="shad-select-item">can view</SelectItem>
-        <SelectItem value="editor" className="shad-select-item">can edit</SelectItem>
+        <SelectItem value="viewer" className="shad-select-item">
+          can view
+        </SelectItem>
+        <SelectItem value="editor" className="shad-select-item">
+          can edit
+        </SelectItem>
       </SelectContent>
     </Select>
   );

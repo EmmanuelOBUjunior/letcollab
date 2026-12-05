@@ -109,6 +109,9 @@ export const updateDocumentAccess = async ({
     if (normalizeEmail(String(currentRoom.metadata.email)) === email) {
       return { error: "The owner's access can't be changed." };
     }
+    if (normalizeEmail(updatedBy.email) === email) {
+      return { error: "You can't change your own access." };
+    }
 
     const usersAccesses: Record<string, AccessType | null> = {
       [email]: getAccessType(userType) as AccessType,

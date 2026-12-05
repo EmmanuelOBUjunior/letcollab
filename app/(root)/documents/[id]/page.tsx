@@ -32,9 +32,10 @@ const Document = async ({ params }: SearchParamProps) => {
       : "viewer",
   }));
 
-  const currentUserType = room.usersAccesses[
-    clerkUser.emailAddresses[0].emailAddress
-  ]?.includes("room:write")
+  const currentUserEmail = clerkUser.emailAddresses[0].emailAddress;
+  const currentUserType = room.usersAccesses[currentUserEmail]?.includes(
+    "room:write"
+  )
     ? "editor"
     : "viewer";
 
@@ -45,6 +46,7 @@ const Document = async ({ params }: SearchParamProps) => {
         roomMetadata={room.metadata}
         users={userData}
         currentUserType={currentUserType}
+        currentUserEmail={currentUserEmail}
       />
     </main>
   );

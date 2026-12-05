@@ -66,6 +66,7 @@ declare type SearchParamProps = {
     userType: string;
     setUserType: React.Dispatch<React.SetStateAction<UserType>>;
     onClickHandler?: (value: string) => void;
+    label?: string;
   };
   
   declare type ShareDocumentDialogProps = {
@@ -73,6 +74,8 @@ declare type SearchParamProps = {
     collaborators: User[];
     creatorId: string;
     currentUserType: UserType;
+    currentUserEmail: string;
+    title: string;
   };
   
   declare type HeaderProps = {
@@ -83,9 +86,10 @@ declare type SearchParamProps = {
   
   declare type CollaboratorProps = {
     roomId: string;
-    email: string;
     creatorId: string;
     collaborator: User;
+    isYou: boolean;
+    canManage: boolean;
   };
   
   declare type CollaborativeRoomProps = {
@@ -93,6 +97,7 @@ declare type SearchParamProps = {
     roomMetadata: RoomMetadata;
     users: User[];
     currentUserType: UserType;
+    currentUserEmail: string;
   };
   
   declare type DeleteModalProps = {
