@@ -123,7 +123,7 @@ export default function ToolbarPlugin() {
   }
 
   return (
-    <div className="toolbar" ref={toolbarRef}>
+    <div className="toolbar" ref={toolbarRef} role="toolbar" aria-label="Formatting">
       <button
         disabled={!canUndo}
         onClick={() => {
@@ -131,6 +131,7 @@ export default function ToolbarPlugin() {
         }}
         className="toolbar-item spaced"
         aria-label="Undo"
+        title="Undo"
       >
         <i className="format undo" />
       </button>
@@ -141,12 +142,16 @@ export default function ToolbarPlugin() {
         }}
         className="toolbar-item"
         aria-label="Redo"
+        title="Redo"
       >
         <i className="format redo" />
       </button>
       <Divider />
       <button
         onClick={() => editor.update(() => toggleBlock('h1'))}
+        aria-label="Heading 1"
+        title="Heading 1"
+        aria-pressed={activeBlock === 'h1'}
         data-active={activeBlock === 'h1' ? '' : undefined}
         className={
           'toolbar-item spaced ' + (activeBlock === 'h1' ? 'active' : '')
@@ -156,6 +161,9 @@ export default function ToolbarPlugin() {
       </button>
       <button
         onClick={() => editor.update(() => toggleBlock('h2'))}
+        aria-label="Heading 2"
+        title="Heading 2"
+        aria-pressed={activeBlock === 'h2'}
         data-active={activeBlock === 'h2' ? '' : undefined}
         className={
           'toolbar-item spaced ' + (activeBlock === 'h2' ? 'active' : '')
@@ -165,6 +173,9 @@ export default function ToolbarPlugin() {
       </button>
       <button
         onClick={() => editor.update(() => toggleBlock('h3'))}
+        aria-label="Heading 3"
+        title="Heading 3"
+        aria-pressed={activeBlock === 'h3'}
         data-active={activeBlock === 'h3' ? '' : undefined}
         className={
           'toolbar-item spaced ' + (activeBlock === 'h3' ? 'active' : '')
@@ -178,7 +189,9 @@ export default function ToolbarPlugin() {
           editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold');
         }}
         className={'toolbar-item spaced ' + (isBold ? 'active' : '')}
-        aria-label="Format Bold"
+        aria-label="Bold"
+        title="Bold"
+        aria-pressed={isBold}
       >
         <i className="format bold" />
       </button>
@@ -187,7 +200,9 @@ export default function ToolbarPlugin() {
           editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'italic');
         }}
         className={'toolbar-item spaced ' + (isItalic ? 'active' : '')}
-        aria-label="Format Italics"
+        aria-label="Italic"
+        title="Italic"
+        aria-pressed={isItalic}
       >
         <i className="format italic" />
       </button>
@@ -196,7 +211,9 @@ export default function ToolbarPlugin() {
           editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'underline');
         }}
         className={'toolbar-item spaced ' + (isUnderline ? 'active' : '')}
-        aria-label="Format Underline"
+        aria-label="Underline"
+        title="Underline"
+        aria-pressed={isUnderline}
       >
         <i className="format underline" />
       </button>
@@ -205,7 +222,9 @@ export default function ToolbarPlugin() {
           editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'strikethrough');
         }}
         className={'toolbar-item spaced ' + (isStrikethrough ? 'active' : '')}
-        aria-label="Format Strikethrough"
+        aria-label="Strikethrough"
+        title="Strikethrough"
+        aria-pressed={isStrikethrough}
       >
         <i className="format strikethrough" />
       </button>
@@ -215,7 +234,8 @@ export default function ToolbarPlugin() {
           editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, 'left');
         }}
         className="toolbar-item spaced"
-        aria-label="Left Align"
+        aria-label="Align left"
+        title="Align left"
       >
         <i className="format left-align" />
       </button>
@@ -224,7 +244,8 @@ export default function ToolbarPlugin() {
           editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, 'center');
         }}
         className="toolbar-item spaced"
-        aria-label="Center Align"
+        aria-label="Center"
+        title="Center"
       >
         <i className="format center-align" />
       </button>
@@ -233,7 +254,8 @@ export default function ToolbarPlugin() {
           editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, 'right');
         }}
         className="toolbar-item spaced"
-        aria-label="Right Align"
+        aria-label="Align right"
+        title="Align right"
       >
         <i className="format right-align" />
       </button>
@@ -242,10 +264,11 @@ export default function ToolbarPlugin() {
           editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, 'justify');
         }}
         className="toolbar-item"
-        aria-label="Justify Align"
+        aria-label="Justify"
+        title="Justify"
       >
         <i className="format justify-align" />
-      </button>{' '}
+      </button>
     </div>
   );
 }

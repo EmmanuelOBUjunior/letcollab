@@ -19,8 +19,20 @@ import {
 
 import { Button } from "./ui/button";
 
-const DeleteModal = ({ roomId, title }: DeleteModalProps) => {
-  const [open, setOpen] = useState(false);
+const DeleteModal = ({
+  roomId,
+  title,
+  open: controlledOpen,
+  onOpenChange,
+}: DeleteModalProps) => {
+  const [ownOpen, setOwnOpen] = useState(false);
+  // A menu can open this box itself; then there's no trash button.
+  const controlled = controlledOpen !== undefined;
+  const open = controlled ? controlledOpen : ownOpen;
+  const setOpen = (isOpen: boolean) => {
+    if (!controlled) setOwnOpen(isOpen);
+    onOpenChange?.(isOpen);
+  };
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
   const router = useRouter();
@@ -54,20 +66,22 @@ const DeleteModal = ({ roomId, title }: DeleteModalProps) => {
         setFailed(false);
       }}
     >
-      <DialogTrigger asChild>
-        <Button
-          aria-label={title ? `Delete ${title}` : "Delete document"}
-          className="min-w-9 rounded-xl bg-transparent p-2 transition-all hover:bg-dark-400 focus-visible:ring-blue-400 focus-visible:ring-offset-0"
-        >
-          <Image
-            src="/assets/icons/delete.svg"
-            alt=""
-            width={20}
-            height={20}
-            className="mt-1"
-          />
-        </Button>
-      </DialogTrigger>
+      {!controlled && (
+        <DialogTrigger asChild>
+          <Button
+            aria-label={title ? `Delete ${title}` : "Delete document"}
+            className="min-w-9 rounded-xl bg-transparent p-2 transition-all hover:bg-dark-400 focus-visible:ring-blue-400 focus-visible:ring-offset-0"
+          >
+            <Image
+              src="/assets/icons/delete.svg"
+              alt=""
+              width={20}
+              height={20}
+              className="mt-1"
+            />
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="shad-dialog">
         <DialogHeader>
           <Image
@@ -79,8 +93,8 @@ const DeleteModal = ({ roomId, title }: DeleteModalProps) => {
           />
           <DialogTitle>Delete document</DialogTitle>
           <DialogDescription className="break-words text-blue-100">
-            {title ? <>&ldquo;{title}&rdquo;</> : "This document"} will be deleted
-            for everyone. You can&apos;t undo this.
+            {title ? <>&ldquo;{title}&rdquo;</> : "This document"} will be
+            deleted for everyone. You can&apos;t undo this.
           </DialogDescription>
         </DialogHeader>
 
@@ -111,4 +125,4 @@ const DeleteModal = ({ roomId, title }: DeleteModalProps) => {
   );
 };
 
-export default DeleteModal
+export default DeleteModal;

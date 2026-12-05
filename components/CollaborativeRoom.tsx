@@ -1,15 +1,16 @@
 "use client";
 
 import { ClientSideSuspense, RoomProvider } from "@liveblocks/react/suspense";
+import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs";
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
 import Loader from "./Loader";
 import { Editor } from "@/components/editor/Editor";
 import Header from "@/components/Header";
-import { SignedOut, SignInButton, SignedIn, UserButton } from "@clerk/nextjs";
 import ActiveCollaborators from "./ActiveCollaborators";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Input } from "./ui/input";
-import Image from "next/image";
-import { updateDocument } from "@/lib/actions/room.actions";
+import DocumentMenu from "./DocumentMenu";
+import DocumentTitle from "./DocumentTitle";
+import SaveStatus from "./SaveStatus";
 import ShareModal from "./ShareModal";
 
 const CollaborativeRoom = ({
@@ -18,121 +19,44 @@ const CollaborativeRoom = ({
   users,
   currentUserType,
 }: CollaborativeRoomProps) => {
-  const [documentTitle, setDocumentTitle] = useState(roomMetadata.title);
-  const [savedTitle, setSavedTitle] = useState(roomMetadata.title);
-  const [serverTitle, setServerTitle] = useState(roomMetadata.title);
-  const [editing, setEditing] = useState(false);
-  const [loading, setLoading] = useState(false);
-
-  // Show a newer title from the server, unless this user is changing it.
-  if (serverTitle !== roomMetadata.title) {
-    setServerTitle(roomMetadata.title);
-    if (!editing && !loading) {
-      setDocumentTitle(roomMetadata.title);
-      setSavedTitle(roomMetadata.title);
-    }
-  }
-
-  const containerRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const saveTitle = useCallback(async () => {
-    if (!editing || loading) return;
-
-    setEditing(false);
-    if (documentTitle === savedTitle) return;
-
-    setLoading(true);
-    try {
-      const updatedDocument = await updateDocument(roomId, documentTitle);
-
-      if (updatedDocument) {
-        setSavedTitle(documentTitle);
-      } else {
-        setDocumentTitle(savedTitle);
-      }
-    } catch (error) {
-      console.error(error);
-      setDocumentTitle(savedTitle);
-    }
-    setLoading(false);
-  }, [roomId, documentTitle, savedTitle, editing, loading]);
-
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(e.target as Node)
-      ) {
-        saveTitle();
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [saveTitle]);
-
-  useEffect(() => {
-    if (editing && inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [editing]);
-
-  const updateTitleHandler = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") saveTitle();
-  };
+  const canEdit = currentUserType === "editor";
 
   return (
     <RoomProvider id={roomId}>
       <ClientSideSuspense fallback={<Loader />}>
         <div className="collaborative-room">
-          <Header className="">
-            <div
-              ref={containerRef}
-              className="flex w-fit items-center justify-center gap-2"
-            >
-              {editing && !loading ? (
-                <Input
-                  type="text"
-                  value={documentTitle}
-                  onChange={(e) => setDocumentTitle(e.target.value)}
-                  ref={inputRef}
-                  placeholder="Enter title"
-                  onKeyDown={updateTitleHandler}
-                  disabled={!editing}
-                  className="document-title-input"
-                />
+          <Header className="gap-3">
+            <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-2">
+              <Link
+                href="/"
+                title="All documents"
+                className="flex shrink-0 items-center gap-1 rounded-md p-1.5 text-sm text-blue-100 hover:bg-dark-400 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+              >
+                <ArrowLeft aria-hidden="true" className="size-5" />
+                <span className="sr-only lg:not-sr-only">Documents</span>
+              </Link>
+              <DocumentTitle
+                roomId={roomId}
+                title={roomMetadata.title}
+                canEdit={canEdit}
+              />
+              {canEdit ? (
+                <SaveStatus />
               ) : (
-                <>
-                  <p className="document-title">{documentTitle}</p>
-                </>
+                <p className="view-only-tag shrink-0">View only</p>
               )}
-              {currentUserType === "editor" && !editing && !loading && (
-                <Image
-                  src="/assets/icons/edit.svg"
-                  alt="edit"
-                  width={24}
-                  height={24}
-                  className="pointer"
-                  onClick={() => setEditing(true)}
-                />
-              )}
-              {currentUserType !== "editor" && !editing && (
-                <p className="view-only-tag">View only</p>
-              )}
-              {loading && <p className="text-sm text-gray-400">saving...</p>}
             </div>
-            <div className="flex w-fit items-center justify-center gap-2">
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
               <ActiveCollaborators />
               <ShareModal
                 roomId={roomId}
                 collaborators={users}
                 creatorId={roomMetadata.creatorId}
-                currentUserType = {currentUserType}
+                currentUserType={currentUserType}
               />
+              {canEdit && (
+                <DocumentMenu roomId={roomId} title={roomMetadata.title} />
+              )}
               <SignedOut>
                 <SignInButton />
               </SignedOut>

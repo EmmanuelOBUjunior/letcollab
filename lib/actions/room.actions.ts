@@ -48,9 +48,12 @@ export const getDocument = async ({ roomId }: { roomId: string }) => {
   }
 };
 
-export const updateDocument = async (roomId: string, title: string) => {
+export const updateDocument = async (roomId: string, rawTitle: string) => {
   try {
     await requireRoomAccess(roomId, "edit");
+
+    const title = String(rawTitle ?? "").trim();
+    if (!title || title.length > 100) return;
 
     const updatedRoom = await liveblocks.updateRoom(roomId, {
       metadata: {

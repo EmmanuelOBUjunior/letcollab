@@ -120,10 +120,12 @@ import {
               }
             }}
             className="floating-toolbar-btn"
+            aria-label="Comment on selected text"
+            title="Comment on selected text"
           >
             <Image
               src="/assets/icons/comment.svg"
-              alt="comment"
+              alt=""
               width={24}
               height={24}
             />

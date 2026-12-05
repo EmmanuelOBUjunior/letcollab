@@ -94,6 +94,11 @@ declare type SearchParamProps = {
     currentUserType: UserType;
   };
   
-  declare type DeleteModalProps = { roomId: string; title?: string };
+  declare type DeleteModalProps = {
+    roomId: string;
+    title?: string;
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+  };
   
   declare type ThreadWrapperProps = { thread: ThreadData<BaseMetadata> };

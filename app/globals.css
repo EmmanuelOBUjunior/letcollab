@@ -91,6 +91,10 @@
     @apply custom-scrollbar h-[calc(100vh-140px)] gap-5 overflow-auto px-5 pt-5 lg:flex-row lg:items-start lg:justify-center  xl:gap-10 xl:pt-10;
   }
 
+  .editor-wrapper-full {
+    @apply h-[calc(100vh-92px)];
+  }
+
   .header {
     @apply min-h-[92px] min-w-full flex-nowrap bg-dark-100 flex w-full items-center justify-between gap-2 px-4;
   }
@@ -136,7 +140,7 @@
   }
 
   .comments-container {
-    @apply mb-10 space-y-4 lg:w-fit flex w-full flex-col items-center justify-center;
+    @apply mb-10 space-y-4 lg:w-fit flex w-full flex-col items-center justify-start;
   }
 
   .comment-composer {
