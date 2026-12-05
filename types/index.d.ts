@@ -78,6 +78,7 @@ declare type SearchParamProps = {
   declare type HeaderProps = {
     children: React.ReactNode;
     className?: string;
+    hideLogoOnMobile?: boolean;
   };
   
   declare type CollaboratorProps = {

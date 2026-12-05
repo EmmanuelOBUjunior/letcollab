@@ -25,7 +25,7 @@ const CollaborativeRoom = ({
     <RoomProvider id={roomId}>
       <ClientSideSuspense fallback={<Loader />}>
         <div className="collaborative-room">
-          <Header className="gap-3">
+          <Header className="gap-3" hideLogoOnMobile>
             <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-2">
               <Link
                 href="/"
@@ -33,8 +33,7 @@ const CollaborativeRoom = ({
                 className="flex shrink-0 items-center gap-1 rounded-md p-1.5 text-sm text-blue-100 hover:bg-dark-400 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
               >
                 <ArrowLeft aria-hidden="true" className="size-5" />
-                <span className="sr-only lg:not-sr-only">Documents</span>
-              </Link>
+                <span className="sr-only lg:not-sr-only">Documents</span>              </Link>
               <DocumentTitle
                 roomId={roomId}
                 title={roomMetadata.title}
