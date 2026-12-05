@@ -145,7 +145,6 @@ const DocumentList = ({ documents }: { documents: DocumentRow[] }) => {
                 <div className="flex items-center gap-2">
                   <Link
                     href={`/documents/${doc.id}`}
-                    onClick={() => { try { sessionStorage.setItem("docClick", String(Date.now())); } catch {} }} // TEMPORARY
                     className="truncate rounded-sm text-base font-medium after:absolute after:inset-0 after:rounded-sm focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-blue-400"
                   >
                     {doc.title}

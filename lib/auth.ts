@@ -1,13 +1,17 @@
 import { currentUser } from "@clerk/nextjs/server";
+import { cache } from "react";
 import { liveblocks } from "./liveblocks";
 import { getDisplayName } from "./utils";
-import { timed } from "./devTiming"; // TEMPORARY
 
 // Server-only helpers. Keep this file free of "use server": its exports must
 // not become endpoints that the browser can call.
 
+// Each call to Clerk's currentUser() is a network request. Remember the
+// answer for the rest of the page visit, so it's only asked once.
+export const getCurrentUser = cache(() => currentUser());
+
 export const requireUser = async () => {
-  const user = await timed("server: Clerk currentUser", () => currentUser()); // TEMPORARY
+  const user = await getCurrentUser();
   if (!user) throw new Error("You must be signed in");
 
   const email = user.emailAddresses[0].emailAddress;
@@ -28,7 +32,7 @@ export const requireRoomAccess = async (
   // Neither lookup needs the other, so run them at the same time.
   const [user, room] = await Promise.all([
     requireUser(),
-    timed("server: Liveblocks getRoom", () => liveblocks.getRoom(roomId)), // TEMPORARY
+    liveblocks.getRoom(roomId),
   ]);
 
   const access: readonly string[] = Object.hasOwn(room.usersAccesses, user.email)

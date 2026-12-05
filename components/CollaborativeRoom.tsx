@@ -12,7 +12,6 @@ import DocumentMenu from "./DocumentMenu";
 import DocumentTitle from "./DocumentTitle";
 import SaveStatus from "./SaveStatus";
 import ShareModal from "./ShareModal";
-import { DevTiming } from "./DevTiming"; // TEMPORARY
 
 const CollaborativeRoom = ({
   roomId,
@@ -24,7 +23,6 @@ const CollaborativeRoom = ({
 
   return (
     <RoomProvider id={roomId}>
-      <DevTiming step="1 page arrived, connecting to room" />
       {/* The title bar shows at once; only parts that need the live room wait. */}
       <div className="collaborative-room">
         <Header className="gap-2 px-3 sm:gap-3 sm:px-4" hideLogoOnMobile>
@@ -74,7 +72,6 @@ const CollaborativeRoom = ({
           </div>
         </Header>
         <ClientSideSuspense fallback={<Loader className="h-auto flex-1" />}>
-          <DevTiming step="2 room connected" />
           <Editor roomId={roomId} currentUserType={currentUserType} />
         </ClientSideSuspense>
       </div>

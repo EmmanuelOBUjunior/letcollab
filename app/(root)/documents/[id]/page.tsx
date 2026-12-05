@@ -1,25 +1,21 @@
 import CollaborativeRoom from "@/components/CollaborativeRoom";
 import { getDocument } from "@/lib/actions/room.actions";
 import { getClerkUsers } from "@/lib/actions/user.actions";
-import { currentUser } from "@clerk/nextjs/server";
+import { getCurrentUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { note, timed } from "@/lib/devTiming"; // TEMPORARY
 
 const Document = async ({ params }: SearchParamProps) => {
   const { id } = await params;
-  note("---- document page request");
-  const pageStart = performance.now(); // TEMPORARY
   // Both start at once; the document lookup checks access itself.
   const [clerkUser, room] = await Promise.all([
-    timed("page: currentUser", () => currentUser()),
-    timed("page: getDocument", () => getDocument({ roomId: id })),
+    getCurrentUser(),
+    getDocument({ roomId: id }),
   ]);
   if (!clerkUser) redirect("/sign-in");
   if(!room) redirect('/')
 
   const userIds = Object.keys(room.usersAccesses);
-  const users = await timed("page: getClerkUsers", () => getClerkUsers({ userIds }));
-  note(`page: server total ${Math.round(performance.now() - pageStart)} ms`); // TEMPORARY
+  const users = await getClerkUsers({ userIds });
 
   // Invited people may not have an account yet, and the lookup can fail.
   // Show their email instead so the document still opens.

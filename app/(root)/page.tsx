@@ -6,7 +6,7 @@ import { getDocuments } from "@/lib/actions/room.actions";
 import { getClerkUsers } from "@/lib/actions/user.actions";
 import { dateConverter, getUserColor } from "@/lib/utils";
 import { SignedIn, UserButton } from "@clerk/nextjs";
-import { currentUser } from "@clerk/nextjs/server";
+import { getCurrentUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 
 const PEOPLE_SHOWN = 3;
@@ -85,7 +85,7 @@ const getDocumentRows = async (
 };
 
 const Home = async () => {
-  const clerkUser = await currentUser();
+  const clerkUser = await getCurrentUser();
   if (!clerkUser) redirect("/sign-in");
 
   const email = clerkUser.emailAddresses[0].emailAddress;

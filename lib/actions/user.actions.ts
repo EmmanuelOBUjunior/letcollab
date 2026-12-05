@@ -3,7 +3,6 @@
 import { clerkClient } from "@clerk/nextjs/server";
 import { getDisplayName, getUserColor, parseStringify } from "../utils";
 import { requireRoomAccess, requireUser } from "../auth";
-import { timed } from "../devTiming"; // TEMPORARY
 
 // Clerk accepts at most 100 email addresses per lookup.
 const CLERK_BATCH_SIZE = 100;
@@ -26,9 +25,7 @@ export const getClerkUsers = async ({ userIds }: { userIds: string[] }) => {
         })
       );
     }
-    const done = Promise.all(batches); // TEMPORARY
-    const data = (await timed("server: Clerk getUserList (" + emails.length + " emails)", () => done)) // TEMPORARY
-     .flatMap((batch) => batch.data);
+    const data = (await Promise.all(batches)).flatMap((batch) => batch.data);
 
     const users = data.map((user) => ({
       id: user.id,
