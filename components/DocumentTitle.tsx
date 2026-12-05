@@ -89,21 +89,21 @@ const DocumentTitle = ({
   return (
     <div className="flex min-w-0 flex-col">
       {canEdit ? (
-        <button
-          type="button"
-          onClick={startEditing}
-          title="Rename document"
-          className="group flex min-w-0 items-center gap-2 rounded-md px-2 py-1 text-left hover:bg-dark-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-        >
-          <h1 className="truncate text-base font-semibold sm:text-xl">
-            {savedTitle}
-          </h1>
-          <Pencil
-            aria-hidden="true"
-            className="size-4 shrink-0 text-blue-100 opacity-60 group-hover:opacity-100"
-          />
-          <span className="sr-only">Rename</span>
-        </button>
+        <h1 className="min-w-0 text-base font-semibold sm:text-xl">
+          <button
+            type="button"
+            onClick={startEditing}
+            title="Rename document"
+            className="group flex w-full min-w-0 items-center gap-2 rounded-md px-2 py-1 text-left hover:bg-dark-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+          >
+            <span className="truncate">{savedTitle}</span>
+            <Pencil
+              aria-hidden="true"
+              className="size-4 shrink-0 text-blue-100 opacity-60 group-hover:opacity-100"
+            />
+            <span className="sr-only">(rename)</span>
+          </button>
+        </h1>
       ) : (
         <h1 className="truncate px-2 py-1 text-base font-semibold sm:text-xl">
           {savedTitle}

@@ -14,7 +14,6 @@ const ThreadWrapper = ({
       thread={thread}
       showComposer={canComment ? "collapsed" : false}
       showResolveAction={canComment}
-      showReactions={canComment}
       showActions={canComment ? "hover" : false}
       data-state={isActive ? "active" : null}
       className={cn(
